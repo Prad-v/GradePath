@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-config
+  labels:
+    app: {{ .Chart.Name }}
+data:
+  backend-config.yaml: |
+    backend_host: "0.0.0.0"
+    backend_port: {{ .Values.service.backendPort }}
+    cors_origins: "{{ join .Values.env.backend.CORS_ORIGINS "," }}"
+  frontend-config.yaml: |
+    api_url: "{{ .Values.env.frontend.VITE_API_URL }}"
+

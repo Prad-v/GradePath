@@ -1,0 +1,15 @@
+apiVersion: v2
+name: gradepath
+description: GradePath - Multi-Agentic Educational Learning Platform
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - education
+  - learning
+  - multi-agent
+maintainers:
+  - name: GradePath Team
+
+dependencies: []
+

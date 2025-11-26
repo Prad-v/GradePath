@@ -1,0 +1,29 @@
+# Development values
+replicaCount: 1
+
+ingress:
+  enabled: false
+
+resources:
+  backend:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+  frontend:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "128Mi"
+      cpu: "100m"
+
+autoscaling:
+  enabled: false
+
+env:
+  backend:
+    LOG_LEVEL: "DEBUG"
+

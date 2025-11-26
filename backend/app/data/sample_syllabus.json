@@ -1,0 +1,64 @@
+{
+  "board": "CBSE",
+  "grade": 8,
+  "subject": "Physics",
+  "chapters": [
+    {
+      "id": "ch1",
+      "name": "Force and Pressure",
+      "order": 1,
+      "concepts": [
+        {
+          "id": "c1",
+          "title": "What is Force?",
+          "brief_description": "Understanding force as a push or pull"
+        },
+        {
+          "id": "c2",
+          "title": "Types of Forces",
+          "brief_description": "Contact and non-contact forces"
+        },
+        {
+          "id": "c3",
+          "title": "Pressure",
+          "brief_description": "Understanding pressure and its applications"
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "name": "Friction",
+      "order": 2,
+      "concepts": [
+        {
+          "id": "c4",
+          "title": "Friction Basics",
+          "brief_description": "What is friction and why does it occur"
+        },
+        {
+          "id": "c5",
+          "title": "Types of Friction",
+          "brief_description": "Static, sliding, and rolling friction"
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "name": "Sound",
+      "order": 3,
+      "concepts": [
+        {
+          "id": "c6",
+          "title": "Sound Production",
+          "brief_description": "How sound is produced and travels"
+        },
+        {
+          "id": "c7",
+          "title": "Properties of Sound",
+          "brief_description": "Amplitude, frequency, and pitch"
+        }
+      ]
+    }
+  ]
+}
+

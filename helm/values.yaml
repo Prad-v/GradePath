@@ -1,0 +1,80 @@
+# Default values for GradePath
+replicaCount: 2
+
+image:
+  backend:
+    repository: gradepath-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  frontend:
+    repository: gradepath-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  backendPort: 8000
+  frontendPort: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: gradepath.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+        - path: /api
+          pathType: Prefix
+  tls:
+    - secretName: gradepath-tls
+      hosts:
+        - gradepath.example.com
+
+resources:
+  backend:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+  frontend:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Environment variables
+env:
+  backend:
+    OPENAI_MODEL: "gpt-4"
+    OPENAI_TEMPERATURE: "0.7"
+    RATE_LIMIT_PER_MINUTE: "60"
+    PDF_SERVICE: "weasyprint"
+    LOG_LEVEL: "INFO"
+  frontend:
+    VITE_API_URL: "http://gradepath-backend:8000"
+
+# Secrets (should be created separately)
+secrets:
+  openaiApiKey: ""
+  secretKey: ""
+  jwtSecretKey: ""
+

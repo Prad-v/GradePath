@@ -1,0 +1,62 @@
+{
+  "concept_id": "c1",
+  "explanation": "Force is a push or pull that can change the state of motion of an object. When you push a door to open it, you are applying a force. When you pull a drawer, you are also applying a force. Forces can make objects start moving, stop moving, or change direction. Every force has both magnitude (how strong) and direction (which way it's pushing or pulling).",
+  "examples": [
+    {
+      "problem": "A boy pushes a box with a force of 20 Newtons. If the box has a mass of 5 kg, what is its acceleration?",
+      "solution": [
+        "Step 1: Identify the given values - Force (F) = 20 N, Mass (m) = 5 kg",
+        "Step 2: Use Newton's second law: F = m × a",
+        "Step 3: Rearrange to find acceleration: a = F/m",
+        "Step 4: Substitute values: a = 20 N / 5 kg = 4 m/s²"
+      ],
+      "explanation": "Newton's second law tells us that force equals mass times acceleration. By rearranging the formula, we can find the acceleration when we know the force and mass."
+    }
+  ],
+  "real_life_uses": [
+    "Opening and closing doors - we apply force to move them",
+    "Playing sports - kicking a ball applies force to make it move",
+    "Braking a bicycle - applying force to stop the motion"
+  ],
+  "worksheets": [
+    {
+      "id": "w1",
+      "text": "What is force?",
+      "difficulty": "basic",
+      "type": "short_answer",
+      "expected_time": 3,
+      "answer_hint": "Think about push and pull"
+    },
+    {
+      "id": "w2",
+      "text": "Give two examples of forces in daily life.",
+      "difficulty": "basic",
+      "type": "short_answer",
+      "expected_time": 5
+    },
+    {
+      "id": "w3",
+      "text": "A force of 30 N is applied to an object of mass 6 kg. Calculate the acceleration.",
+      "difficulty": "medium",
+      "type": "numerical",
+      "expected_time": 8,
+      "answer_hint": "Use F = ma"
+    },
+    {
+      "id": "w4",
+      "text": "Which of the following is NOT a force? a) Gravity b) Friction c) Mass d) Tension",
+      "difficulty": "basic",
+      "type": "MCQ",
+      "expected_time": 2
+    },
+    {
+      "id": "w5",
+      "text": "Explain why a moving object eventually stops even if no force is applied to stop it.",
+      "difficulty": "advanced",
+      "type": "reasoning",
+      "expected_time": 10
+    }
+  ],
+  "estimated_time": 30
+}
+
