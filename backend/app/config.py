@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from typing import List
+from typing import List, Optional
 
 
 class Settings(BaseSettings):
@@ -50,9 +50,20 @@ class Settings(BaseSettings):
     # Web Search Configuration
     web_search_enabled: bool = True
     web_search_max_results: int = 5  # Maximum search results to retrieve
+    
+    # Browserbase MCP (web search provider)
+    browserbase_mcp_url: Optional[str] = None
+    browserbase_api_key: Optional[str] = None
+    browserbase_project_id: Optional[str] = None
+    browserbase_model_api_key: Optional[str] = None
+    browserbase_use_remote: bool = True
+    browserbase_timeout_seconds: int = 180  # Seconds to wait on MCP responses
 
     # Logging
     log_level: str = "INFO"
+
+    # Frontend (optional env passthrough)
+    vite_api_url: Optional[str] = None
 
     class Config:
         env_file = ".env"

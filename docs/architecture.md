@@ -20,7 +20,7 @@ graph TD
     RevisionAgent --> LiteLLM
     WorkbookAgent --> LiteLLM
     LiteLLM --> OpenAI[OpenAI API GPT-4]
-    WebSearch --> DuckDuckGo[DuckDuckGo Search]
+    WebSearch --> Browserbase[Browserbase MCP Server]
     API -- PDF Export --> PDF[PDF Service]
     API -.->|Download / Upload| User
     User -.->|Upload Syllabus| Storage
@@ -84,13 +84,13 @@ graph TD
 - **ContentAgent**: Generates educational content using ADK LlmAgent with OpenAI model
 - **RevisionAgent**: Creates revision tips and tricks using ADK LlmAgent with OpenAI model
 - **WorkbookAgent**: Generates practice workbooks using ADK LlmAgent with OpenAI model
-- **QuestionPaperAgent**: Uses DuckDuckGo web search plus ADK orchestration to surface previous-year question paper download links
+- **QuestionPaperAgent**: Uses Browserbase MCP web automation plus ADK orchestration to surface previous-year question paper download links
 - **Model Provider**: OpenAI (GPT-4, GPT-3.5-turbo) via LiteLLM wrapper in ADK
 
 ### Services
 - **Cache Service**: In-memory and file-based caching with TTL (7 days default)
 - **Syllabus Storage**: Manages uploaded syllabus files (JSON, PDF, TXT)
-- **Web Search Tool**: DuckDuckGo-based search for syllabus retrieval and question paper discovery
+- **Web Search Tool**: Browserbase MCP-based browsing with priority-link awareness for syllabus retrieval and question paper discovery
 
 ### Deployment
 - **Local**: Docker Compose

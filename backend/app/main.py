@@ -6,6 +6,7 @@ from slowapi.errors import RateLimitExceeded
 import logging
 
 from app.config import settings
+from app.database import init_db
 from app.api import (
     syllabus,
     content,
@@ -16,6 +17,7 @@ from app.api import (
     syllabus_upload,
     question_papers,
 )
+from app.api import settings_router
 
 # Configure logging
 logging.basicConfig(
@@ -46,6 +48,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Initialize database on startup
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database on application startup."""
+    init_db()
+
 # Include routers
 app.include_router(syllabus.router, prefix="/api", tags=["syllabus"])
 app.include_router(syllabus_upload.router, prefix="/api", tags=["syllabus"])
@@ -55,6 +63,7 @@ app.include_router(workbook.router, prefix="/api", tags=["workbook"])
 app.include_router(pdf_export.router, prefix="/api", tags=["pdf"])
 app.include_router(jobs.router, prefix="/api", tags=["jobs"])
 app.include_router(question_papers.router, prefix="/api", tags=["question-papers"])
+app.include_router(settings_router.router, prefix="/api", tags=["settings"])
 
 
 @app.get("/")

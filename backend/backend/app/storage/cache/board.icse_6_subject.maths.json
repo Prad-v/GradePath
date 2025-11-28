@@ -1,4 +1,105 @@
 {
-  "timestamp": "2025-11-26T08:29:10.424941",
-  "data": "board=<Board.ICSE: 'ICSE'> grade=6 subject=<Subject.Maths: 'Maths'> chapters=[Chapter(id='chapter_1', name='Numbers and Numeration', order=1, concepts=[Concept(id='concept_1', title='Place Value', brief_description='Understanding the concept of place values in numbers'), Concept(id='concept_2', title='Numeration', brief_description='Learning about number system and numeration'), Concept(id='concept_3', title='Comparing and Ordering Numbers', brief_description='Learn how to compare and order numbers')]), Chapter(id='chapter_2', name='Arithmetic Operations', order=2, concepts=[Concept(id='concept_4', title='Addition and Subtraction', brief_description='Practicing addition and subtraction of numbers'), Concept(id='concept_5', title='Multiplication and Division', brief_description='Understanding multiplication and division of numbers'), Concept(id='concept_6', title='Solving Word Problems', brief_description='Solving mathematical problems using real-world scenarios')]), Chapter(id='chapter_3', name='Fractions', order=3, concepts=[Concept(id='concept_7', title='Understanding Fractions', brief_description='Learning about the concept of fractions'), Concept(id='concept_8', title='Adding and Subtracting Fractions', brief_description='Applying addition and subtraction operations to fractions'), Concept(id='concept_9', title='Equivalent Fractions', brief_description='Identifying and creating equivalent fractions')]), Chapter(id='chapter_4', name='Decimals', order=4, concepts=[Concept(id='concept_10', title='Understanding Decimals', brief_description='Introducing the concept of decimals'), Concept(id='concept_11', title='Decimal Operations', brief_description='Learn how to perform arithmetic operations with decimals'), Concept(id='concept_12', title='Comparing and Ordering Decimals', brief_description='Learning to compare and order decimals')]), Chapter(id='chapter_5', name='Geometry', order=5, concepts=[Concept(id='concept_13', title='Lines and Angles', brief_description='Understanding various types of lines and angles'), Concept(id='concept_14', title='Shapes and Figures', brief_description='Learning about different shapes and figures'), Concept(id='concept_15', title='Area and Perimeter', brief_description='Introductory concept of calculating area and perimeter')])]"
+  "timestamp": "2025-11-26T09:05:34.729013",
+  "data": {
+    "board": "ICSE",
+    "grade": 6,
+    "subject": "Maths",
+    "chapters": [
+      {
+        "id": "chapter_1",
+        "name": "Numbers and Arithmetic",
+        "order": 1,
+        "concepts": [
+          {
+            "id": "concept_1",
+            "title": "Natural and Whole Numbers",
+            "brief_description": "Understanding the properties and operations of natural and whole numbers"
+          },
+          {
+            "id": "concept_2",
+            "title": "Fractions",
+            "brief_description": "Introduction to fractions and their arithmetic operations"
+          },
+          {
+            "id": "concept_3",
+            "title": "Decimals",
+            "brief_description": "Understanding decimal numbers and their operations"
+          }
+        ]
+      },
+      {
+        "id": "chapter_2",
+        "name": "Algebra",
+        "order": 2,
+        "concepts": [
+          {
+            "id": "concept_4",
+            "title": "Basic Algebraic Expressions",
+            "brief_description": "Introduction to algebraic expressions and their simplification"
+          },
+          {
+            "id": "concept_5",
+            "title": "Equations",
+            "brief_description": "Understanding equations and solving simple linear equations"
+          }
+        ]
+      },
+      {
+        "id": "chapter_3",
+        "name": "Geometry",
+        "order": 3,
+        "concepts": [
+          {
+            "id": "concept_6",
+            "title": "Basic Geometric Shapes",
+            "brief_description": "Learning about different geometric shapes and their properties"
+          },
+          {
+            "id": "concept_7",
+            "title": "Angles",
+            "brief_description": "Understanding the concept of angles and their types"
+          },
+          {
+            "id": "concept_8",
+            "title": "Triangles",
+            "brief_description": "Introduction to triangles and exploring their properties"
+          }
+        ]
+      },
+      {
+        "id": "chapter_4",
+        "name": "Data Handling",
+        "order": 4,
+        "concepts": [
+          {
+            "id": "concept_9",
+            "title": "Data Representation",
+            "brief_description": "Learning different ways to represent data graphically"
+          },
+          {
+            "id": "concept_10",
+            "title": "Measures of Central Tendency",
+            "brief_description": "Understanding mean, median, and mode"
+          }
+        ]
+      },
+      {
+        "id": "chapter_5",
+        "name": "Mensuration",
+        "order": 5,
+        "concepts": [
+          {
+            "id": "concept_11",
+            "title": "Area and Perimeter",
+            "brief_description": "Learning to calculate area and perimeter of simple shapes"
+          },
+          {
+            "id": "concept_12",
+            "title": "Volume",
+            "brief_description": "Introduction to the concept of volume and its calculation for simple solids"
+          }
+        ]
+      }
+    ]
+  }
 }

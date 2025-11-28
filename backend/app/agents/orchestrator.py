@@ -1,6 +1,7 @@
 import logging
 import uuid
 from typing import Dict, Optional
+from sqlalchemy.orm import Session
 from app.models.syllabus import SyllabusRequest, SyllabusResponse
 from app.models.content import ConceptContentRequest, ConceptContentResponse
 from app.models.revision import RevisionCardRequest, RevisionCardResponse
@@ -28,16 +29,21 @@ class EducationOrchestrator:
     The orchestrator coordinates agent execution and manages workflow state.
     """
 
-    def __init__(self):
+    def __init__(self, db: Optional[Session] = None):
+        # Store database session for agents
+        self.db = db
         # Initialize ADK-based agents (each uses OpenAI model via LiteLLM)
-        self.syllabus_agent = SyllabusAgent()
-        self.content_agent = ContentAgent()
-        self.revision_agent = RevisionAgent()
-        self.workbook_agent = WorkbookAgent()
-        self.question_paper_agent = QuestionPaperAgent()
+        # Pass db session to all agents so they can use priority links
+        self.syllabus_agent = SyllabusAgent(db=db)
+        self.content_agent = ContentAgent(db=db)
+        self.revision_agent = RevisionAgent(db=db)
+        self.workbook_agent = WorkbookAgent(db=db)
+        self.question_paper_agent = QuestionPaperAgent(db=db)
         self.jobs: Dict[str, JobStatusResponse] = {}
 
-    async def get_syllabus(self, request: SyllabusRequest) -> SyllabusResponse:
+    async def get_syllabus(
+        self, request: SyllabusRequest, force_llm: bool = False
+    ) -> SyllabusResponse:
         """
         Phase 1: Setup - Validate and create job
         Phase 2: Syllabus retrieval
@@ -52,7 +58,7 @@ class EducationOrchestrator:
 
         try:
             # Phase 2: Syllabus retrieval
-            syllabus = await self.syllabus_agent.fetch_syllabus(request)
+            syllabus = await self.syllabus_agent.fetch_syllabus(request, force_llm=force_llm)
 
             self.jobs[job_id] = JobStatusResponse(
                 job_id=job_id,
@@ -73,7 +79,7 @@ class EducationOrchestrator:
             raise
 
     async def get_concept_content(
-        self, request: ConceptContentRequest
+        self, request: ConceptContentRequest, force_llm: bool = False
     ) -> ConceptContentResponse:
         """
         Phase 3: Parallel content generation
@@ -108,7 +114,7 @@ class EducationOrchestrator:
             raise
 
     async def get_revision_card(
-        self, request: RevisionCardRequest
+        self, request: RevisionCardRequest, force_llm: bool = False
     ) -> RevisionCardResponse:
         """
         Phase 3: Parallel content generation (revision tips)
@@ -142,7 +148,9 @@ class EducationOrchestrator:
             )
             raise
 
-    async def get_workbook(self, request: WorkbookRequest) -> WorkbookResponse:
+    async def get_workbook(
+        self, request: WorkbookRequest, force_llm: bool = False
+    ) -> WorkbookResponse:
         """
         Phase 3: Workbook generation
         """
@@ -176,7 +184,7 @@ class EducationOrchestrator:
             raise
 
     async def get_question_papers(
-        self, request: QuestionPaperRequest
+        self, request: QuestionPaperRequest, force_llm: bool = False
     ) -> QuestionPaperResponse:
         """
         Retrieve last five years of previous-question papers using web search.

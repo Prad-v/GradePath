@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import SelectorWizard from '../components/SelectorWizard'
 import type { Board, Grade, Subject } from '../types'
 import './Home.css'
@@ -17,8 +18,15 @@ export default function Home() {
   return (
     <div className="home-page">
       <header className="home-header">
-        <h1>GradePath</h1>
-        <p className="subtitle">Multi-Agentic Educational Learning Platform</p>
+        <div className="header-content">
+          <div>
+            <h1>GradePath</h1>
+            <p className="subtitle">Multi-Agentic Educational Learning Platform</p>
+          </div>
+          <Link to="/settings" className="settings-link">
+            Settings
+          </Link>
+        </div>
       </header>
 
       <main className="home-main">

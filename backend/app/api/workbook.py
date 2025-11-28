@@ -1,10 +1,12 @@
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Depends
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+from sqlalchemy.orm import Session
 
 from app.models.workbook import WorkbookRequest, WorkbookResponse
 from app.agents.orchestrator import EducationOrchestrator
 from app.config import settings
+from app.database import get_db
 
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
@@ -19,9 +21,12 @@ async def get_workbook(
     subject: str = Query(..., description="Subject name"),
     difficulty: str = Query(..., pattern="^(basic|medium|expert)$", description="Difficulty level"),
     chapter_id: str = Query(None, description="Optional chapter ID filter"),
+    force_llm: bool = Query(False, description="Force LLM generation, bypass cache"),
+    db: Session = Depends(get_db),
 ):
     """
     Retrieve workbook with questions for given criteria.
+    Checks database cache first unless force_llm=True.
     """
     try:
         request = WorkbookRequest(
@@ -32,8 +37,8 @@ async def get_workbook(
             chapter_id=chapter_id,
         )
 
-        orchestrator = EducationOrchestrator()
-        workbook = await orchestrator.get_workbook(request)
+        orchestrator = EducationOrchestrator(db=db)
+        workbook = await orchestrator.get_workbook(request, force_llm=force_llm)
 
         return workbook
     except ValueError as e:

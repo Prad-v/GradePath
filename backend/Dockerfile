@@ -50,6 +50,10 @@ COPY --from=builder /root/.local /home/appuser/.local
 # Copy application code
 COPY --chown=appuser:appuser . .
 
+# Create storage directory for database and ensure it's writable
+RUN mkdir -p /app/backend/app/storage && \
+    chown -R appuser:appuser /app/backend/app/storage
+
 # Set PATH for user-installed packages
 ENV PATH=/home/appuser/.local/bin:$PATH
 

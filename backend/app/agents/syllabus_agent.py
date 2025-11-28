@@ -1,9 +1,14 @@
 import logging
+import asyncio
+from typing import Optional
+from sqlalchemy.orm import Session
 from app.models.syllabus import SyllabusRequest, SyllabusResponse, Chapter, Concept
 from app.config import settings
 from app.utils.adk_setup import create_adk_agent, is_adk_available
 from app.services.cache_service import cache_service
 from app.services.syllabus_storage import syllabus_storage
+from app.services.content_cache import content_cache
+from app.models.db_models import AgentType
 from app.tools.web_search_tool import WebSearchTool
 import json
 
@@ -17,10 +22,11 @@ class SyllabusAgent:
     Implements caching and supports uploaded syllabus files.
     """
 
-    def __init__(self):
+    def __init__(self, db: Optional[Session] = None):
         self.agent = None
         self.model = None
-        self.web_search_tool = WebSearchTool()
+        self.db = db
+        self.web_search_tool = WebSearchTool(db=db)
         
         if is_adk_available() and settings.adk_enabled:
             from app.utils.adk_setup import create_openai_model
@@ -36,16 +42,42 @@ class SyllabusAgent:
         else:
             logger.warning("ADK not available or disabled. SyllabusAgent will raise errors.")
 
-    async def fetch_syllabus(self, request: SyllabusRequest) -> SyllabusResponse:
+    async def fetch_syllabus(
+        self, request: SyllabusRequest, force_llm: bool = False
+    ) -> SyllabusResponse:
         """
         Fetch and normalize syllabus for the given criteria.
-        Flow: Check cache → Check uploaded → Web search + LLM → Cache result
+        Flow: Check database cache → Check file cache → Check uploaded → Web search + LLM → Save to database
         """
-        # Step 1: Check cache
-        cached_syllabus = cache_service.get(request.board, request.grade, request.subject)
-        if cached_syllabus:
-            logger.info(f"Cache hit for {request.board} Grade {request.grade} {request.subject}")
-            return cached_syllabus
+        # Step 1: Check database cache first (if db available)
+        if self.db and not force_llm:
+            cached_data = content_cache.get_cached_content(
+                self.db,
+                AgentType.SYLLABUS,
+                request.board,
+                request.grade,
+                request.subject,
+            )
+            if cached_data:
+                logger.info(f"Database cache hit for {request.board} Grade {request.grade} {request.subject}")
+                try:
+                    return SyllabusResponse(**cached_data)
+                except Exception as exc:
+                    logger.warning(f"Failed to deserialize database cached syllabus: {exc}")
+        
+        # Step 2: Check file cache (fallback)
+        if not force_llm:
+            cached_syllabus = cache_service.get(request.board, request.grade, request.subject)
+            if cached_syllabus:
+                logger.info(f"File cache hit for {request.board} Grade {request.grade} {request.subject}")
+                try:
+                    if isinstance(cached_syllabus, SyllabusResponse):
+                        return cached_syllabus
+                    if isinstance(cached_syllabus, str):
+                        cached_syllabus = json.loads(cached_syllabus)
+                    return SyllabusResponse(**cached_syllabus)
+                except Exception as exc:
+                    logger.warning(f"Failed to deserialize cached syllabus: {exc}")
 
         # Step 2: Check for uploaded syllabus
         uploaded_syllabus = syllabus_storage.get_uploaded_syllabus(
@@ -100,58 +132,66 @@ class SyllabusAgent:
                 logger.error(f"Error creating LlmRequest: {str(e)}\n{traceback.format_exc()}")
                 raise RuntimeError(f"Failed to create LLM request: {str(e)}")
             
-            # Generate content using model directly
+            # Generate content using model directly with timeout
             response_content = ""
             try:
-                logger.debug(f"Calling model.generate_content_async with model: {type(self.model)}")
-                async for response in self.model.generate_content_async(llm_request, stream=False):
-                    # Log response structure for debugging
-                    logger.debug(f"Response type: {type(response)}, dir: {[x for x in dir(response) if not x.startswith('_')][:10]}")
-                    
-                    # Extract text from LlmResponse - ADK responses have different structures
-                    text_extracted = False
-                    
-                    # Try direct text attribute
-                    if hasattr(response, 'text') and response.text:
-                        response_content += response.text
-                        text_extracted = True
-                        logger.debug("Extracted from response.text")
-                    
-                    # Try content attribute
-                    if not text_extracted and hasattr(response, 'content'):
-                        content = response.content
-                        if isinstance(content, str):
-                            response_content += content
+                async def _generate():
+                    nonlocal response_content
+                    logger.debug(f"Calling model.generate_content_async with model: {type(self.model)}")
+                    async for response in self.model.generate_content_async(llm_request, stream=False):
+                        # Log response structure for debugging
+                        logger.debug(f"Response type: {type(response)}, dir: {[x for x in dir(response) if not x.startswith('_')][:10]}")
+                        
+                        # Extract text from LlmResponse - ADK responses have different structures
+                        text_extracted = False
+                        
+                        # Try direct text attribute
+                        if hasattr(response, 'text') and response.text:
+                            response_content += response.text
                             text_extracted = True
-                            logger.debug("Extracted from response.content (str)")
-                        elif hasattr(content, 'parts'):
-                            # ADK Content object with parts
-                            for part in content.parts:
+                            logger.debug("Extracted from response.text")
+                        
+                        # Try content attribute
+                        if not text_extracted and hasattr(response, 'content'):
+                            content = response.content
+                            if isinstance(content, str):
+                                response_content += content
+                                text_extracted = True
+                                logger.debug("Extracted from response.content (str)")
+                            elif hasattr(content, 'parts'):
+                                # ADK Content object with parts
+                                for part in content.parts:
+                                    if hasattr(part, 'text') and part.text:
+                                        response_content += part.text
+                                        text_extracted = True
+                                logger.debug("Extracted from response.content.parts")
+                        
+                        # Try parts directly on response
+                        if not text_extracted and hasattr(response, 'parts'):
+                            for part in response.parts:
                                 if hasattr(part, 'text') and part.text:
                                     response_content += part.text
                                     text_extracted = True
-                            logger.debug("Extracted from response.content.parts")
-                    
-                    # Try parts directly on response
-                    if not text_extracted and hasattr(response, 'parts'):
-                        for part in response.parts:
-                            if hasattr(part, 'text') and part.text:
-                                response_content += part.text
-                                text_extracted = True
-                        logger.debug("Extracted from response.parts")
-                    
-                    # Try choices (OpenAI-style)
-                    if not text_extracted and hasattr(response, 'choices') and response.choices:
-                        for choice in response.choices:
-                            if hasattr(choice, 'message') and hasattr(choice.message, 'content'):
-                                response_content += choice.message.content
-                                text_extracted = True
-                        logger.debug("Extracted from response.choices")
-                    
-                    # Fallback: convert to string
-                    if not text_extracted:
-                        logger.warning(f"Could not extract text from response, using str(): {type(response)}")
-                        response_content += str(response)
+                            logger.debug("Extracted from response.parts")
+                        
+                        # Try choices (OpenAI-style)
+                        if not text_extracted and hasattr(response, 'choices') and response.choices:
+                            for choice in response.choices:
+                                if hasattr(choice, 'message') and hasattr(choice.message, 'content'):
+                                    response_content += choice.message.content
+                                    text_extracted = True
+                            logger.debug("Extracted from response.choices")
+                        
+                        # Fallback: convert to string
+                        if not text_extracted:
+                            logger.warning(f"Could not extract text from response, using str(): {type(response)}")
+                            response_content += str(response)
+                
+                # Apply timeout to the generation
+                await asyncio.wait_for(_generate(), timeout=settings.adk_agent_timeout)
+            except asyncio.TimeoutError:
+                logger.error(f"LLM request timed out after {settings.adk_agent_timeout} seconds")
+                raise RuntimeError(f"Syllabus generation timed out after {settings.adk_agent_timeout} seconds. Please try again.")
             except Exception as e:
                 logger.error(f"Error in generate_content_async: {str(e)}\n{traceback.format_exc()}")
                 raise
@@ -216,7 +256,18 @@ class SyllabusAgent:
                 chapters=chapters,
             )
 
-            # Step 4: Cache the result
+            # Step 4: Save to database cache (if available)
+            if self.db:
+                content_cache.save_cached_content(
+                    self.db,
+                    AgentType.SYLLABUS,
+                    syllabus_response,
+                    request.board,
+                    request.grade,
+                    request.subject,
+                )
+            
+            # Also save to file cache (fallback)
             cache_service.set(request.board, request.grade, request.subject, syllabus_response)
             
             logger.info(f"Generated and cached syllabus for {request.board} Grade {request.grade} {request.subject}")

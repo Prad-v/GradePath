@@ -28,8 +28,11 @@ class ConceptContentRequest(BaseModel):
 
 class ConceptContentResponse(BaseModel):
     concept_id: str
-    explanation: str
-    examples: List[Example]
+    explanation: str  # Can contain markdown with Mermaid code blocks
+    examples: List[Example]  # Backward compatibility - can be populated from combined arrays
+    basic_examples: Optional[List[Example]] = None  # Basic level examples
+    intermediate_examples: Optional[List[Example]] = None  # Intermediate level examples
+    advanced_examples: Optional[List[Example]] = None  # Advanced level examples
     real_life_uses: List[str]
     worksheets: List[WorksheetQuestion]
     estimated_time: int = Field(..., ge=1)  # in minutes

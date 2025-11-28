@@ -7,6 +7,7 @@ A comprehensive educational platform for grades 1-12 that provides syllabus-alig
 - **Multi-Board Support**: CBSE, ICSE, IGCSE curriculum alignment
 - **Grades 1-12**: Comprehensive coverage for all grade levels
 - **Multi-Agent System**: Automated syllabus retrieval, content generation, revision tips, and workbook creation
+- **Browserbase Web Discovery**: MCP-powered browser automation that prioritizes user-provided links plus ICSE defaults for research-heavy agents
 - **PDF Export**: Download course materials as PDF
 - **Responsive UI**: Modern React frontend with intuitive navigation
 - **Secure & Scalable**: Production-ready with Docker and Kubernetes support
@@ -43,6 +44,7 @@ graph TD
 - Make (optional, for convenience commands)
 - OpenAI API key (for ADK LiteLLM wrapper)
 - Google ADK package (installed via requirements.txt)
+- Browserbase MCP URL + credentials (from Smithery hosted server or your self-hosted Browserbase MCP)
 
 ### Local Development
 
@@ -55,8 +57,14 @@ graph TD
 2. **Set up environment variables**
    ```bash
    cp .env.example .env
-   # Edit .env and add your OpenAI API key
+   # Edit .env and add the required secrets (OpenAI + Browserbase)
    ```
+   
+   Required keys:
+   - `OPENAI_API_KEY`
+   - `BROWSERBASE_MCP_URL` (e.g., Smithery hosted `/mcp` endpoint)
+   - `BROWSERBASE_API_KEY` and `BROWSERBASE_PROJECT_ID` (if you self-host the MCP server)
+   - `BROWSERBASE_MODEL_API_KEY` (only when overriding the default Gemini model)
 
 3. **Start services with Docker Compose**
    ```bash
@@ -73,6 +81,15 @@ graph TD
    - Frontend: http://localhost:3000
    - Backend API: http://localhost:8000
    - API Docs: http://localhost:8000/docs
+
+### Browserbase MCP Integration
+
+All agents that rely on live web discovery (syllabus, content enrichment, revision, workbook, and question paper research) now use the Browserbase MCP server instead of DuckDuckGo. You can either:
+
+1. **Use a hosted MCP endpoint** – provision a URL via [Smithery](https://smithery.ai/server/@browserbasehq/mcp-browserbase) or MCP Market (`https://mcpmarket.com/server/browserbase`) and set `BROWSERBASE_MCP_URL` to the provided `/mcp` URL.
+2. **Self-host** – run `npx @browserbasehq/mcp-server-browserbase` (or the Docker image) and expose it to the backend container. Supply `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID`, and (optionally) `BROWSERBASE_MODEL_API_KEY` through the `.env` file so Stagehand can authenticate with Browserbase and your preferred LLM provider.
+
+The backend automatically negotiates the MCP Streamable HTTP protocol, opens sessions, and invokes the `browserbase_stagehand_agent` tool to gather structured JSON search results. User-provided priority links are injected into the agent prompt so they are always visited and parsed before any other source, followed by ICSE defaults (`cisceboard.org`, `selfstudys.com`) and the rest of the open web.
 
 ### Production Deployment
 

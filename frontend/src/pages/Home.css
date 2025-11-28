@@ -8,7 +8,32 @@
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   padding: 3rem 2rem;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   text-align: center;
+}
+
+.header-content > div:first-child {
+  flex: 1;
+}
+
+.settings-link {
+  color: white;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.settings-link:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .home-header h1 {

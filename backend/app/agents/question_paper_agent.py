@@ -1,7 +1,8 @@
 import logging
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 from urllib.parse import quote_plus
+from sqlalchemy.orm import Session
 
 from app.models.question_papers import (
     QuestionPaper,
@@ -18,11 +19,12 @@ logger = logging.getLogger(__name__)
 class QuestionPaperAgent:
     """
     Agent responsible for discovering last 5 years of previous-question papers.
-    Relies on the DuckDuckGo-powered WebSearchTool to surface authoritative links.
+    Relies on the Browserbase-powered WebSearchTool to surface authoritative links.
     """
 
-    def __init__(self):
-        self.web_search_tool = WebSearchTool()
+    def __init__(self, db: Optional[Session] = None):
+        self.db = db
+        self.web_search_tool = WebSearchTool(db=db)
         self.model = None
         self.instruction = (
             "You are a research assistant specialized in Indian school exams. "
@@ -109,8 +111,8 @@ class QuestionPaperAgent:
             f"{request.subject} Question Paper {year}"
         )
         snippet = (
-            "Direct download link not auto-discovered. "
-            "Use this curated search to access the official paper."
+            "Direct download link not auto-discovered. Use this curated search "
+            "query to access the official paper manually."
         )
 
         return QuestionPaper(
@@ -118,14 +120,14 @@ class QuestionPaperAgent:
             title=title,
             download_url=query_url,
             snippet=snippet,
-            source="DuckDuckGo Search",
+            source="Curated Search",
         )
 
     def _build_search_url(self, request: QuestionPaperRequest, year: int) -> str:
         query = quote_plus(
             f"{request.board} grade {request.grade} {request.subject} {year} question paper pdf"
         )
-        return f"https://duckduckgo.com/?q={query}"
+        return f"https://www.google.com/search?q={query}"
 
     async def _summarize_result(
         self, request: QuestionPaperRequest, year: int, result: dict

@@ -18,9 +18,37 @@ export default function ConceptDetail() {
   const [content, setContent] = useState<ConceptContent | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<ApiError | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
   const [questionPapers, setQuestionPapers] = useState<QuestionPaper[]>([])
   const [papersLoading, setPapersLoading] = useState(false)
   const [papersError, setPapersError] = useState<ApiError | null>(null)
+
+  const fetchContent = async (force_llm: boolean = false) => {
+    if (!board || !grade || !subject || !chapter || !concept) return
+
+    try {
+      if (force_llm) {
+        setRefreshing(true)
+      } else {
+        setLoading(true)
+      }
+      setError(null)
+      const data = await api.getConceptContent(
+        board as any,
+        Number(grade) as any,
+        subject as any,
+        chapter,
+        concept,
+        force_llm
+      )
+      setContent(data)
+    } catch (err) {
+      setError(err as ApiError)
+    } finally {
+      setLoading(false)
+      setRefreshing(false)
+    }
+  }
 
   useEffect(() => {
     if (!board || !grade || !subject || !chapter || !concept) {
@@ -29,26 +57,7 @@ export default function ConceptDetail() {
       return
     }
 
-    const fetchContent = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-        const data = await api.getConceptContent(
-          board as any,
-          Number(grade) as any,
-          subject as any,
-          chapter,
-          concept
-        )
-        setContent(data)
-      } catch (err) {
-        setError(err as ApiError)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchContent()
+    fetchContent(false)
   }, [board, grade, subject, chapter, concept])
 
   const handleDownloadPDF = async () => {
@@ -121,9 +130,18 @@ export default function ConceptDetail() {
         >
           ← Back to Course
         </Link>
-        <button onClick={handleDownloadPDF} className="btn btn-primary">
-          Download PDF
-        </button>
+        <div className="header-actions">
+          <button
+            onClick={() => fetchContent(true)}
+            className="btn btn-secondary"
+            disabled={refreshing}
+          >
+            {refreshing ? 'Refreshing...' : 'Force Refresh from LLM'}
+          </button>
+          <button onClick={handleDownloadPDF} className="btn btn-primary">
+            Download PDF
+          </button>
+        </div>
       </header>
 
       <main className="concept-content">

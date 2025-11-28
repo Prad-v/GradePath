@@ -30,6 +30,11 @@
   flex: 1;
 }
 
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .course-content {
   max-width: 1200px;
   margin: 2rem auto;

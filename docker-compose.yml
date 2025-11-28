@@ -23,6 +23,7 @@ services:
     volumes:
       - ./backend:/app
       - /app/__pycache__
+      - gradepath-db:/app/backend/app/storage
     restart: unless-stopped
     networks:
       - gradepath-network
@@ -49,6 +50,9 @@ services:
     restart: unless-stopped
     networks:
       - gradepath-network
+
+volumes:
+  gradepath-db:
 
 networks:
   gradepath-network:

@@ -16,6 +16,32 @@ export default function CourseView() {
   const [syllabus, setSyllabus] = useState<Syllabus | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<ApiError | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const fetchSyllabus = async (force_llm: boolean = false) => {
+    if (!board || !grade || !subject) return
+
+    try {
+      if (force_llm) {
+        setRefreshing(true)
+      } else {
+        setLoading(true)
+      }
+      setError(null)
+      const data = await api.getSyllabus(
+        board as any,
+        Number(grade) as any,
+        subject as any,
+        force_llm
+      )
+      setSyllabus(data)
+    } catch (err) {
+      setError(err as ApiError)
+    } finally {
+      setLoading(false)
+      setRefreshing(false)
+    }
+  }
 
   useEffect(() => {
     if (!board || !grade || !subject) {
@@ -24,24 +50,7 @@ export default function CourseView() {
       return
     }
 
-    const fetchSyllabus = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-        const data = await api.getSyllabus(
-          board as any,
-          Number(grade) as any,
-          subject as any
-        )
-        setSyllabus(data)
-      } catch (err) {
-        setError(err as ApiError)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchSyllabus()
+    fetchSyllabus(false)
   }, [board, grade, subject])
 
   const handleDownloadPDF = async () => {
@@ -91,9 +100,18 @@ export default function CourseView() {
         <h1>
           {syllabus.board} - Grade {syllabus.grade} - {syllabus.subject}
         </h1>
-        <button onClick={handleDownloadPDF} className="btn btn-primary">
-          Download PDF
-        </button>
+        <div className="header-actions">
+          <button
+            onClick={() => fetchSyllabus(true)}
+            className="btn btn-secondary"
+            disabled={refreshing}
+          >
+            {refreshing ? 'Refreshing...' : 'Force Refresh from LLM'}
+          </button>
+          <button onClick={handleDownloadPDF} className="btn btn-primary">
+            Download PDF
+          </button>
+        </div>
       </header>
 
       <main className="course-content">

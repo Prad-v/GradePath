@@ -12,6 +12,11 @@
   align-items: center;
 }
 
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .concept-content {
   max-width: 1000px;
   margin: 2rem auto;

@@ -1,0 +1,120 @@
+{
+  "timestamp": "2025-11-26T17:21:34.336150",
+  "data": {
+    "board": "ICSE",
+    "grade": 6,
+    "subject": "Biology",
+    "chapters": [
+      {
+        "id": "chapter_1",
+        "name": "Introduction to Biology",
+        "order": 1,
+        "concepts": [
+          {
+            "id": "concept_1",
+            "title": "Nature of Biology",
+            "brief_description": "Understanding the basic definition, importance, and scope of biology."
+          },
+          {
+            "id": "concept_2",
+            "title": "Branches of Biology",
+            "brief_description": "Identification of different branches of biology and their roles."
+          },
+          {
+            "id": "concept_3",
+            "title": "Scientific Method in Biology",
+            "brief_description": "Understanding the application of scientific methods in biological studies."
+          }
+        ]
+      },
+      {
+        "id": "chapter_2",
+        "name": "Plant Life",
+        "order": 2,
+        "concepts": [
+          {
+            "id": "concept_4",
+            "title": "Parts of a Plant",
+            "brief_description": "Learning about different parts of a plant and their functions."
+          },
+          {
+            "id": "concept_5",
+            "title": "Photosynthesis",
+            "brief_description": "Understanding the process of photosynthesis and its importance."
+          },
+          {
+            "id": "concept_6",
+            "title": "Plant Reproduction",
+            "brief_description": "Exploring how plants reproduce."
+          }
+        ]
+      },
+      {
+        "id": "chapter_3",
+        "name": "Animal Life",
+        "order": 3,
+        "concepts": [
+          {
+            "id": "concept_7",
+            "title": "Animal Classification",
+            "brief_description": "Learning about the classification of animals based on various characteristics."
+          },
+          {
+            "id": "concept_8",
+            "title": "Animal Adaptations",
+            "brief_description": "Exploring how different animals adapt to their environment."
+          },
+          {
+            "id": "concept_9",
+            "title": "Animal Reproduction",
+            "brief_description": "Understanding the different methods of animal reproduction."
+          }
+        ]
+      },
+      {
+        "id": "chapter_4",
+        "name": "Human Body and Health",
+        "order": 4,
+        "concepts": [
+          {
+            "id": "concept_10",
+            "title": "Human Body Systems",
+            "brief_description": "Learning about different systems in the human body and their functions."
+          },
+          {
+            "id": "concept_11",
+            "title": "Balanced Diet",
+            "brief_description": "Understanding the importance of a balanced diet for health."
+          },
+          {
+            "id": "concept_12",
+            "title": "Diseases and Prevention",
+            "brief_description": "Learning about common diseases and measures for their prevention."
+          }
+        ]
+      },
+      {
+        "id": "chapter_5",
+        "name": "Environment and Ecology",
+        "order": 5,
+        "concepts": [
+          {
+            "id": "concept_13",
+            "title": "Ecosystems",
+            "brief_description": "Understanding the components and functioning of an ecosystem."
+          },
+          {
+            "id": "concept_14",
+            "title": "Biodiversity",
+            "brief_description": "Exploring the concept of biodiversity and its importance."
+          },
+          {
+            "id": "concept_15",
+            "title": "Conservation",
+            "brief_description": "Learning about the need for conservation of natural resources and biodiversity."
+          }
+        ]
+      }
+    ]
+  }
+}

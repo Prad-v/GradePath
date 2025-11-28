@@ -260,9 +260,9 @@ Retrieve curated links for the last five years of previous-question papers using
 ```
 
 **Behavior:**
-- Performs DuckDuckGo searches per year to find authoritative links.
+- Performs Browserbase MCP-powered searches per year (respecting user priority links and ICSE defaults) to find authoritative downloads.
 - Returns up to five entries (current year and four prior years).
-- When a direct link is not found, provides a curated search link so users can navigate manually.
+- When a direct link is not found, provides a curated Google search link so users can navigate manually.
 
 ### 6. Export PDF
 

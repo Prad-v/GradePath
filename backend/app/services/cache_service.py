@@ -92,6 +92,17 @@ class CacheService:
         logger.debug(f"Cache miss: {cache_key}")
         return None
 
+    def _prepare_data(self, data: Any) -> Any:
+        """Convert BaseModel instances to plain dicts before caching."""
+        try:
+            if hasattr(data, "model_dump"):
+                return data.model_dump()
+            if hasattr(data, "dict"):
+                return data.dict()
+        except Exception as exc:
+            logger.debug(f"Failed to serialize cache data via model_dump/dict: {exc}")
+        return data
+
     def set(self, board: str, grade: int, subject: str, data: Any) -> None:
         """
         Store syllabus data in cache.
@@ -105,14 +116,15 @@ class CacheService:
         cache_key = self._get_cache_key(board, grade, subject)
         
         try:
+            prepared_data = self._prepare_data(data)
             # Store in memory cache
-            self.memory_cache[cache_key] = data
+            self.memory_cache[cache_key] = prepared_data
             
             # Store in file cache
             cache_file = self._get_cache_file_path(cache_key)
             cache_data = {
                 "timestamp": datetime.now().isoformat(),
-                "data": data,
+                "data": prepared_data,
             }
             
             with open(cache_file, "w") as f:
@@ -120,7 +132,7 @@ class CacheService:
             
             logger.debug(f"Cached data: {cache_key}")
         except Exception as e:
-            logger.error(f"Error caching data: {str(e)}")
+                logger.error(f"Error caching data: {str(e)}")
 
     def exists(self, board: str, grade: int, subject: str) -> bool:
         """

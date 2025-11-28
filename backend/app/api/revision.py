@@ -1,10 +1,12 @@
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Depends
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+from sqlalchemy.orm import Session
 
 from app.models.revision import RevisionCardRequest, RevisionCardResponse
 from app.agents.orchestrator import EducationOrchestrator
 from app.config import settings
+from app.database import get_db
 
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
@@ -18,9 +20,12 @@ async def get_revision_card(
     grade: int = Query(..., ge=1, le=12, description="Grade level"),
     subject: str = Query(..., description="Subject name"),
     concept_id: str = Query(..., description="Concept ID"),
+    force_llm: bool = Query(False, description="Force LLM generation, bypass cache"),
+    db: Session = Depends(get_db),
 ):
     """
     Retrieve revision tips and tricks for a specific concept.
+    Checks database cache first unless force_llm=True.
     """
     try:
         request = RevisionCardRequest(
@@ -30,8 +35,8 @@ async def get_revision_card(
             concept_id=concept_id,
         )
 
-        orchestrator = EducationOrchestrator()
-        revision_card = await orchestrator.get_revision_card(request)
+        orchestrator = EducationOrchestrator(db=db)
+        revision_card = await orchestrator.get_revision_card(request, force_llm=force_llm)
 
         return revision_card
     except ValueError as e:

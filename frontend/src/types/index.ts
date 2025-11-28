@@ -24,8 +24,11 @@ export interface Syllabus {
 
 export interface ConceptContent {
   concept_id: string
-  explanation: string
-  examples: Example[]
+  explanation: string  // Can contain markdown with Mermaid diagrams
+  examples: Example[]  // Backward compatibility
+  basic_examples?: Example[]  // Basic level examples
+  intermediate_examples?: Example[]  // Intermediate level examples
+  advanced_examples?: Example[]  // Advanced level examples
   real_life_uses: string[]
   worksheets: WorksheetQuestion[]
   revision_card: RevisionCard
@@ -97,5 +100,28 @@ export interface QuestionPaperResponse {
   grade: Grade
   subject: Subject
   papers: QuestionPaper[]
+}
+
+export type AgentType = 'syllabus' | 'question_papers' | 'content' | 'revision' | 'workbook'
+
+export interface PriorityLinkResponse {
+  id: number
+  agent_type: AgentType
+  board?: string | null
+  grade?: number | null
+  subject?: string | null
+  url: string
+  priority_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface PriorityLinksByAgent {
+  agent_type: AgentType
+  links: PriorityLinkResponse[]
+}
+
+export interface AllPriorityLinksResponse {
+  links_by_agent: PriorityLinksByAgent[]
 }
 

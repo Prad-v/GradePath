@@ -42,10 +42,11 @@ export const api = {
   async getSyllabus(
     board: Board,
     grade: Grade,
-    subject: Subject
+    subject: Subject,
+    force_llm: boolean = false
   ): Promise<Syllabus> {
     const response = await apiClient.get('/syllabus', {
-      params: { board, grade, subject },
+      params: { board, grade, subject, force_llm },
     })
     return response.data
   },
@@ -56,10 +57,11 @@ export const api = {
     grade: Grade,
     subject: Subject,
     chapterId: string,
-    conceptId: string
+    conceptId: string,
+    force_llm: boolean = false
   ): Promise<ConceptContent> {
     const response = await apiClient.get('/content', {
-      params: { board, grade, subject, chapter_id: chapterId, concept_id: conceptId },
+      params: { board, grade, subject, chapter_id: chapterId, concept_id: conceptId, force_llm },
     })
     return response.data
   },
@@ -69,10 +71,11 @@ export const api = {
     board: Board,
     grade: Grade,
     subject: Subject,
-    conceptId: string
+    conceptId: string,
+    force_llm: boolean = false
   ): Promise<RevisionCard> {
     const response = await apiClient.get('/revision', {
-      params: { board, grade, subject, concept_id: conceptId },
+      params: { board, grade, subject, concept_id: conceptId, force_llm },
     })
     return response.data
   },
@@ -83,10 +86,11 @@ export const api = {
     grade: Grade,
     subject: Subject,
     difficulty: 'basic' | 'medium' | 'expert',
-    chapterId?: string
+    chapterId?: string,
+    force_llm: boolean = false
   ): Promise<Workbook> {
     const response = await apiClient.get('/workbook', {
-      params: { board, grade, subject, difficulty, chapter_id: chapterId },
+      params: { board, grade, subject, difficulty, chapter_id: chapterId, force_llm },
     })
     return response.data
   },
@@ -95,10 +99,11 @@ export const api = {
   async getQuestionPapers(
     board: Board,
     grade: Grade,
-    subject: Subject
+    subject: Subject,
+    force_llm: boolean = false
   ): Promise<QuestionPaperResponse> {
     const response = await apiClient.get('/question-papers', {
-      params: { board, grade, subject },
+      params: { board, grade, subject, force_llm },
     })
     return response.data
   },
